@@ -7,10 +7,19 @@ on:
       - 'ios/**'
       - '.github/workflows/build-ios-ipa.yml'
   workflow_dispatch:
+    inputs:
+      runner:
+        description: 'macOS runner'
+        required: false
+        default: 'macos-14'
+        type: choice
+        options:
+          - macos-14
+          - macos-15
 
 jobs:
   build-ipa:
-    runs-on: macos-15
+    runs-on: ${{ inputs.runner || 'macos-14' }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
