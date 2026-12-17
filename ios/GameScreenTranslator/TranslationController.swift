@@ -13,7 +13,7 @@ final class TranslationController: ObservableObject {
     @Published var isErrorStatus: Bool = false
     @Published var isBusyTesting: Bool = false
 
-    let settings = AppSettings()
+    var settings = AppSettings()
     let cache = TranslationCache()
     let translator = GeminiTranslator()
     let pipManager = PiPManager()
