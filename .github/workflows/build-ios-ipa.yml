@@ -1,0 +1,59 @@
+name: Build iOS Unsigned IPA
+
+on:
+  push:
+    branches: [ main, master ]
+    paths:
+      - 'ios/**'
+      - '.github/workflows/build-ios-ipa.yml'
+  workflow_dispatch:
+
+jobs:
+  build-ipa:
+    runs-on: macos-15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        working-directory: ios
+        run: xcodegen generate
+
+      - name: Build Unsigned iOS Release (.app)
+        working-directory: ios
+        run: |
+          xcodebuild \
+            -project GameScreenTranslator.xcodeproj \
+            -scheme GameScreenTranslator \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            AD_HOC_CODE_SIGNING_ALLOWED=NO \
+            build
+
+      - name: Package .ipa
+        working-directory: ios
+        run: |
+          APP_PATH="build/DerivedData/Build/Products/Release-iphoneos/GameScreenTranslator.app"
+          if [ ! -d "$APP_PATH" ]; then
+            echo "ERROR: Built .app not found at $APP_PATH"
+            exit 1
+          fi
+          mkdir -p build/Payload
+          cp -R "$APP_PATH" build/Payload/
+          cd build
+          zip -r -y GameScreenTranslator.ipa Payload
+          ls -lh GameScreenTranslator.ipa
+
+      - name: Upload GameScreenTranslator.ipa Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: GameScreenTranslator-iOS-IPA
+          path: ios/build/GameScreenTranslator.ipa
+          retention-days: 30

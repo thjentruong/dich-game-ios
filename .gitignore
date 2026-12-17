@@ -1,0 +1,23 @@
+# Protect user API keys and local databases from being pushed to GitHub!
+data/config.json
+data/*.db
+data/*.db-wal
+data/*.db-shm
+.env
+
+# Python artifacts
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+build/
+dist/
+*.spec
+
+# Xcode / macOS artifacts
+ios/*.xcodeproj/
+ios/build/
+.DS_Store
+DerivedData/
+*.ipa

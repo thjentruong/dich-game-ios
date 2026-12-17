@@ -1,0 +1,6 @@
+google-genai>=1.0.0
+PyQt6>=6.7.0
+mss>=10.0.0
+Pillow>=10.0.0
+numpy>=1.26.0
+rapidocr-onnxruntime>=1.4.0
